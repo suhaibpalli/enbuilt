@@ -162,15 +162,16 @@ export default function StatsSection() {
               {/* Number */}
               <p
                 className="font-display text-[14vw] sm:text-[10vw] md:text-[7vw] leading-none text-text-primary tracking-tight tabular-nums"
-                aria-label={`${stat.value}${stat.suffix ?? ""} ${stat.label}`}
               >
+                <span className="sr-only">{`${stat.value}${stat.suffix ?? ""}`}</span>
                 <span
                   ref={(el) => { counterRefs.current[i] = el; }}
+                  aria-hidden="true"
                 >
                   {stat.value}
                 </span>
                 {stat.suffix && (
-                  <span className="text-accent">{stat.suffix}</span>
+                  <span className="text-accent" aria-hidden="true">{stat.suffix}</span>
                 )}
               </p>
 

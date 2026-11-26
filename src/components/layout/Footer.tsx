@@ -87,7 +87,7 @@ function FooterMarquee() {
             key={i}
             className={cn(
               "font-display text-2xl uppercase tracking-widest",
-              w === "—" ? "text-accent" : "text-text-tertiary/60"
+              w === "—" ? "text-accent" : "text-text-tertiary"
             )}
           >
             {w}

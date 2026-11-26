@@ -85,7 +85,10 @@ export default function ClientLayout({
       )}
 
       <PageTransition />
-      <main className={`flex-1 transition-opacity duration-1000 ${isLoaded ? "opacity-100" : "opacity-0"}`}>
+      {/* Always painted (not opacity-0): the opener's solid panels cover it
+          until they slide away, and Chrome only counts visible paints toward
+          LCP — hiding main made Lighthouse report NO_LCP. */}
+      <main className="flex-1">
         {children}
       </main>
 

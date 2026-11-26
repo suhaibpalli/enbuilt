@@ -167,7 +167,7 @@ export default function Navbar({ showLogo = false }: NavbarProps) {
               showLogo ? "opacity-100 scale-100" : "opacity-0 scale-90"
             )}
           >
-            <Link href="/" className="block group">
+            <Link href="/" className="block group" aria-label="ENBUILT — Home">
               <Logo className="w-36 h-auto text-text-primary transition-all duration-300 opacity-90 group-hover:opacity-100 group-hover:scale-105" />
             </Link>
           </div>

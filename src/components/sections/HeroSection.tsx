@@ -438,7 +438,6 @@ export default function HeroSection({
                 <p className="font-display text-5xl leading-none text-text-primary md:text-6xl">
                   <span
                     ref={(el) => { counterRefs.current[i] = el; }}
-                    aria-label={stat.value}
                   >
                     {stat.value}
                   </span>

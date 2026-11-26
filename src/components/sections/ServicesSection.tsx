@@ -227,8 +227,9 @@ export default function ServicesSection() {
           <p className="service-label mb-4 font-condensed text-[11px] font-bold uppercase tracking-[0.5em] text-accent">
             — What We Do
           </p>
-          <div className="overflow-hidden" aria-label="Services">
+          <div className="overflow-hidden">
             <h2 className="font-display text-[16vw] uppercase leading-[0.85] tracking-tight text-text-primary md:text-[9vw] lg:text-[7vw]">
+              <span className="sr-only">Services</span>
               {"SERVICES".split("").map((c, i) => (
                 <span key={i} className="service-char inline-block" aria-hidden="true">{c}</span>
               ))}

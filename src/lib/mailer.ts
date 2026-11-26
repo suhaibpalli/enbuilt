@@ -1,5 +1,6 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import type { ContactInput } from "@/lib/contact-schema";
+import { contactEmailHtml, contactEmailSubject, contactEmailText } from "@/lib/contact-email-template";
 
 // Server-only: reads SMTP credentials from the environment. Never import this
 // from a client component.
@@ -58,57 +59,15 @@ function getTransport() {
   return cached;
 }
 
-const escapeHtml = (value: string) =>
-  value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-
-function buildRows(input: ContactInput): [string, string][] {
-  return [
-    ["Enquiry type", input.enquiryType],
-    ["Name", input.name],
-    ["Email", input.email],
-    ["Organisation", input.organisation || "—"],
-    ["Project location", input.projectLocation || "—"],
-    ["Budget (SAR)", input.budget || "—"],
-  ];
-}
-
 export async function sendContactEmail(input: ContactInput): Promise<void> {
   const { transporter, config } = getTransport();
-  const rows = buildRows(input);
-
-  const text = [
-    ...rows.map(([label, value]) => `${label}: ${value}`),
-    "",
-    "Message:",
-    input.message,
-  ].join("\n");
-
-  const html = `
-    <h2 style="font-family:sans-serif">New website enquiry — ${escapeHtml(input.enquiryType)}</h2>
-    <table style="font-family:sans-serif;border-collapse:collapse">
-      ${rows
-        .map(
-          ([label, value]) =>
-            `<tr><td style="padding:4px 12px 4px 0;color:#666">${escapeHtml(label)}</td><td style="padding:4px 0"><strong>${escapeHtml(value)}</strong></td></tr>`
-        )
-        .join("")}
-    </table>
-    <p style="font-family:sans-serif;color:#666;margin-top:16px">Message:</p>
-    <p style="font-family:sans-serif;white-space:pre-wrap">${escapeHtml(input.message)}</p>
-  `;
-
   await transporter.sendMail({
     from: { name: "ENBUILT Website", address: config.from },
     to: config.to,
     // Hitting "Reply" in the inbox answers the person who filled the form.
     replyTo: { name: input.name, address: input.email },
-    subject: `New enquiry: ${input.enquiryType} — ${input.name}`,
-    text,
-    html,
+    subject: contactEmailSubject(input),
+    text: contactEmailText(input),
+    html: contactEmailHtml(input),
   });
 }

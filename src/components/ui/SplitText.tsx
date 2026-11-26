@@ -33,11 +33,14 @@ export default function SplitText({
     const words = text.split(" ");
     
     return (
-      <span className={cn("split-text inline-block", className)} aria-label={text}>
+      <span className={cn("split-text inline-block", className)}>
+        <span className="sr-only">{text}</span>
         {words.map((word, wordIdx) => (
-          <span 
-            key={wordIdx} 
+          // Visual-only letters; the sr-only span above carries the text.
+          <span
+            key={wordIdx}
             className={cn("split-word inline-block whitespace-nowrap", wordClassName)}
+            aria-hidden="true"
           >
             {word.split("").map((char, charIdx) => (
               <span
@@ -62,12 +65,13 @@ export default function SplitText({
 
   // Simple character split (can cause words to break across lines if not careful)
   return (
-    <span className={cn("split-text inline-block", className)} aria-label={text}>
+    <span className={cn("split-text inline-block", className)}>
+      <span className="sr-only">{text}</span>
       {text.split("").map((char, i) => (
         <span
           key={i}
           className={cn("split-char inline-block", charClassName)}
-          aria-hidden={char === " " ? undefined : "true"}
+          aria-hidden="true"
           style={{ display: char === " " ? "inline" : "inline-block" }}
         >
           {char === " " ? "\u00A0" : char}

@@ -330,7 +330,7 @@ export default function ContactPage() {
           <p className="contact-label mb-6 font-condensed text-[11px] font-bold uppercase tracking-[0.5em] text-accent">
             — Start a Conversation
           </p>
-          <div className="overflow-hidden" aria-label="Contact us">
+          <div className="overflow-hidden">
             <h1 className="font-display text-[20vw] uppercase leading-[0.85] tracking-tight text-text-primary md:text-[13vw] lg:text-[10vw]">
               <SplitText text="CONTACT" charClassName="contact-char" />
             </h1>
