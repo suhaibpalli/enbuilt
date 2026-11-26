@@ -17,7 +17,6 @@ const NAV_LINKS = [
   { label: "Projects",   href: "/projects" },
   { label: "Services",   href: "/services" },
   { label: "The Firm",   href: "/about" },
-  { label: "Contact",    href: "/contact" },
 ];
 
 export default function Navbar({ showLogo = false }: NavbarProps) {

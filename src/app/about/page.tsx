@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   description: "Enbuilt is an architecture-led design and build firm based in Jeddah, Saudi Arabia, delivering purposeful spaces from concept to handover.",
 };
 
+// Testimonials are hidden for now — flip to true to bring the section back.
+const SHOW_TESTIMONIALS = false;
+
 export default function AboutPage() {
   return (
     <main className="bg-bg-primary">
@@ -26,8 +29,8 @@ export default function AboutPage() {
       {/* ── 04: Philosophy (Horizontal Scroll) ── */}
       <HorizontalPhilosophy />
 
-      {/* ── 05: Client Testimonials ── */}
-      <TestimonialsSection />
+      {/* ── 05: Client Testimonials (hidden — see SHOW_TESTIMONIALS) ── */}
+      {SHOW_TESTIMONIALS && <TestimonialsSection />}
 
       {/* ── 06: Final CTA ── */}
       <section className="relative py-40 md:py-60 px-6 md:px-20 text-center bg-bg-secondary border-t border-white/5">

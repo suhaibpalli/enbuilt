@@ -32,17 +32,22 @@ export function ProjectGridHeader({
           — {sectionLabel}
         </motion.p>
         
-        <div className="overflow-hidden">
+        {/* Observe the unclipped wrapper: the h2 starts fully clipped at y:100%,
+            so watching the h2 itself never reports it as in view. */}
+        <motion.div
+          className="overflow-hidden"
+          initial={shouldReduceMotion ? false : "hidden"}
+          whileInView="visible"
+          viewport={{ once: true }}
+        >
           <motion.h2
-            initial={shouldReduceMotion ? false : { y: "100%" }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true }}
+            variants={{ hidden: { y: "100%" }, visible: { y: 0 } }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.8, ease: [0.215, 0.61, 0.355, 1] }}
             className="font-display text-[14vw] uppercase leading-[0.85] tracking-tight text-text-primary md:text-[8vw] lg:text-[7vw]"
           >
             {sectionTitle}
           </motion.h2>
-        </div>
+        </motion.div>
       </div>
 
       {/* Right: project count + view-all */}

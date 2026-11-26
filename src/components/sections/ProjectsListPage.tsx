@@ -14,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type ViewMode = "split" | "grid" | "table" | "overview";
+type ViewMode = "table" | "overview";
 type FilterCategory = "All" | "Residential" | "Commercial" | "Cultural" | "Interiors";
 
 interface ProjectEntry {
@@ -55,23 +55,6 @@ const CATEGORIES: FilterCategory[] = ["All", "Residential", "Commercial", "Cultu
 
 // ─── View mode icons ──────────────────────────────────────────────────────────
 
-const SplitIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-    <rect x="1" y="1" width="6" height="16" rx="1" fill="currentColor" opacity="0.9"/>
-    <rect x="9" y="1" width="8" height="7" rx="1" fill="currentColor" opacity="0.4"/>
-    <rect x="9" y="10" width="8" height="7" rx="1" fill="currentColor" opacity="0.4"/>
-  </svg>
-);
-
-const GridIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-    <rect x="1" y="1" width="7" height="7" rx="1" fill="currentColor" opacity="0.9"/>
-    <rect x="10" y="1" width="7" height="7" rx="1" fill="currentColor" opacity="0.9"/>
-    <rect x="1" y="10" width="7" height="7" rx="1" fill="currentColor" opacity="0.9"/>
-    <rect x="10" y="10" width="7" height="7" rx="1" fill="currentColor" opacity="0.9"/>
-  </svg>
-);
-
 const TableIcon = () => (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
     <rect x="1" y="1" width="16" height="2.5" rx="1" fill="currentColor" opacity="0.9"/>
@@ -91,228 +74,6 @@ const OverviewIcon = () => (
     <rect x="12.5" y="6.75" width="4.5" height="4.5" rx="0.5" fill="currentColor" opacity="0.9"/>
   </svg>
 );
-
-// ─── Split View (apax-inspired) ───────────────────────────────────────────────
-
-function SplitView({ projects }: { projects: ProjectEntry[] }) {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [activeImage, setActiveImage] = useState(projects[0]?.heroImage ?? "");
-  const imageRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const handleHover = useCallback((idx: number, img: string) => {
-    setHoveredIndex(idx);
-    gsap.to(imageRef.current, {
-      opacity: 0,
-      duration: 0.15,
-      ease: "power2.in",
-      onComplete: () => {
-        setActiveImage(img);
-        gsap.to(imageRef.current, { opacity: 1, duration: 0.2, ease: "power2.out" });
-      },
-    });
-  }, []);
-
-  const handleLeave = useCallback(() => {
-    setHoveredIndex(null);
-  }, []);
-
-  useGSAP(
-    () => {
-      const rows = containerRef.current?.querySelectorAll(".split-row");
-      if (!rows?.length) return;
-
-      if (prefersReducedMotion()) {
-        gsap.set(rows, { opacity: 1, x: 0 });
-        return;
-      }
-
-      gsap.fromTo(
-        rows,
-        { opacity: 0, x: -30 },
-        {
-          opacity: 1,
-          x: 0,
-          stagger: 0.06,
-          duration: 0.7,
-          ease: "power3.out",
-        }
-      );
-    },
-    { scope: containerRef, dependencies: [projects.length] }
-  );
-
-  return (
-    <div className="flex h-full min-h-screen">
-      {/* Left — scrollable project list */}
-      <div
-        ref={containerRef}
-        className="w-full md:w-[45%] overflow-y-auto border-r border-border"
-      >
-        {projects.map((project, i) => (
-          <Link
-            key={project.slug}
-            href={`/projects/${project.slug}`}
-            className="split-row group flex items-start justify-between gap-6 border-b border-border px-6 py-6 md:px-10 md:py-7 transition-colors hover:bg-bg-secondary/50"
-            onMouseEnter={() => handleHover(i, project.heroImage)}
-            onMouseLeave={handleLeave}
-          >
-            {/* Index */}
-            <span className="mt-1 font-condensed text-[10px] font-bold uppercase tracking-[0.4em] text-text-tertiary w-8 shrink-0">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-
-            {/* Title block */}
-            <div className="flex-1 min-w-0">
-              <h3
-                className={cn(
-                  "font-display text-2xl uppercase leading-none tracking-tight transition-colors duration-200 md:text-3xl",
-                  hoveredIndex === i ? "text-accent" : "text-text-primary"
-                )}
-              >
-                {project.title}
-              </h3>
-              <p className="mt-2 font-condensed text-[10px] font-medium uppercase tracking-[0.35em] text-text-primary/70">
-                {project.typology}
-              </p>
-            </div>
-
-            {/* Right meta */}
-            <div className="text-right shrink-0 hidden sm:block">
-              <p className="font-condensed text-[10px] font-medium uppercase tracking-[0.3em] text-text-primary/70">
-                {project.location}
-              </p>
-              <p className="font-condensed text-[10px] font-medium uppercase tracking-[0.3em] text-text-primary/60">
-                {project.year}
-              </p>
-            </div>
-
-            {/* Hover arrow */}
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              className={cn(
-                "shrink-0 mt-1 text-accent transition-all duration-300",
-                hoveredIndex === i ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2"
-              )}
-            >
-              <path d="M3 8H13M13 8L8 3M13 8L8 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </Link>
-        ))}
-      </div>
-
-      {/* Right — sticky image panel */}
-      <div className="hidden md:block md:w-[55%] sticky top-0 h-screen overflow-hidden">
-        <div ref={imageRef} className="relative w-full h-full">
-          {activeImage && (
-            <Image
-              src={activeImage}
-              alt="Project preview"
-              fill
-              sizes="55vw"
-              className="object-cover"
-              priority
-            />
-          )}
-          {/* Overlay */}
-          <div className="absolute inset-0 bg-bg-primary/30" />
-
-          {/* Project count */}
-          <div className="absolute top-8 right-8 font-display text-7xl text-white/10 leading-none">
-            {String(projects.length).padStart(2, "0")}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Grid View ────────────────────────────────────────────────────────────────
-
-function GridView({ projects }: { projects: ProjectEntry[] }) {
-  const gridRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      const cards = gridRef.current?.querySelectorAll(".grid-card");
-      if (!cards?.length) return;
-
-      if (prefersReducedMotion()) {
-        gsap.set(cards, { clipPath: "inset(0% 0 0 0)", opacity: 1 });
-        return;
-      }
-
-      gsap.fromTo(
-        cards,
-        { clipPath: "inset(100% 0 0 0)", opacity: 0 },
-        {
-          clipPath: "inset(0% 0 0 0)",
-          opacity: 1,
-          stagger: { amount: 0.5 },
-          duration: 0.8,
-          ease: "power4.out",
-        }
-      );
-    },
-    { scope: gridRef, dependencies: [projects.length] }
-  );
-
-  return (
-    <div
-      ref={gridRef}
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 px-6 py-8 md:px-10"
-    >
-      {projects.map((project) => (
-        <Link
-          key={project.slug}
-          href={`/projects/${project.slug}`}
-          className="grid-card group relative aspect-[4/5] overflow-hidden border border-border bg-bg-secondary block"
-        >
-          <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
-            <Image
-              src={project.heroImage}
-              alt={project.title}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover"
-            />
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-t from-bg-primary/90 via-bg-primary/20 to-transparent" />
-          <div className="absolute inset-0 bg-bg-primary/0 group-hover:bg-bg-primary/30 transition-colors duration-500" />
-
-          {/* Top meta */}
-          <div className="absolute top-5 left-5 flex items-center gap-3">
-            <span className="font-condensed text-[10px] font-bold uppercase tracking-[0.4em] text-accent">
-              {project.year}
-            </span>
-          </div>
-
-          {/* Arrow */}
-          <div className="absolute top-5 right-5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="text-accent">
-              <line x1="2" y1="16" x2="16" y2="2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-              <polyline points="7,2 16,2 16,11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round"/>
-            </svg>
-          </div>
-
-          {/* Bottom */}
-          <div className="absolute bottom-0 left-0 right-0 p-5">
-            <div className="mb-2 h-[1px] w-0 bg-accent transition-all duration-500 group-hover:w-12" />
-            <h3 className="font-display text-2xl uppercase leading-tight text-text-primary">
-              {project.title}
-            </h3>
-            <p className="mt-1 font-condensed text-[10px] uppercase tracking-[0.3em] text-text-secondary">
-              {project.typology} · {project.location}
-            </p>
-          </div>
-        </Link>
-      ))}
-    </div>
-  );
-}
 
 // ─── Table View ───────────────────────────────────────────────────────────────
 
@@ -588,7 +349,7 @@ export default function ProjectsListPage() {
 
           {/* View mode toggles */}
           <div className="header-el flex items-center gap-1 border border-border p-1">
-            {(["split", "grid", "table", "overview"] as ViewMode[]).map((v) => (
+            {(["overview", "table"] as ViewMode[]).map((v) => (
               <button
                 key={v}
                 onClick={() => setView(v)}
@@ -598,8 +359,6 @@ export default function ProjectsListPage() {
                 )}
                 aria-label={`${v} view`}
               >
-                {v === "split" && <SplitIcon />}
-                {v === "grid" && <GridIcon />}
                 {v === "table" && <TableIcon />}
                 {v === "overview" && <OverviewIcon />}
               </button>
@@ -637,8 +396,6 @@ export default function ProjectsListPage() {
 
       {/* ── Views ──────────────────────────────────────────────────────── */}
       <div className="min-h-screen">
-        {view === "split"    && <SplitView    projects={filtered} />}
-        {view === "grid"     && <GridView     projects={filtered} />}
         {view === "table"    && <TableView    projects={filtered} />}
         {view === "overview" && <OverviewView projects={filtered} availableHeight={availableHeight} />}
       </div>
