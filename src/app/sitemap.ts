@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { PROJECTS_DATA } from "@/lib/projects-data";
-
-const SITE_URL = "https://enbuiltdesign.com";
+import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = [

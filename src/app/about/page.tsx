@@ -9,6 +9,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "The Firm",
   description: "Enbuilt is an architecture-led design and build firm based in Jeddah, Saudi Arabia, delivering purposeful spaces from concept to handover.",
+  alternates: { canonical: "/about" },
 };
 
 // Testimonials are hidden for now — flip to true to bring the section back.

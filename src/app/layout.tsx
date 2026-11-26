@@ -1,6 +1,7 @@
 import { Barlow_Condensed, DM_Sans, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import ClientLayout from "@/components/layout/ClientLayout";
+import StructuredData from "@/components/seo/StructuredData";
 import { metadata } from "./metadata";
 
 const barlowCondensed = Barlow_Condensed({
@@ -44,6 +45,7 @@ export default function RootLayout({
         invalidity would inherit everywhere, no matter what redefines it below.
       */}
       <body className="antialiased">
+        <StructuredData />
         <ClientLayout>{children}</ClientLayout>
       </body>
     </html>

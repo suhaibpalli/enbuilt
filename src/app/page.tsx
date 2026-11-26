@@ -8,6 +8,7 @@ import ClientsSection from "@/components/sections/ClientsSection";
 export const metadata: Metadata = {
   title: "Spatial & Structural Design",
   description: "Architectural landmarks built for permanence. Monolithic form meeting technical precision — 47 structures across 8 metropolitan cities.",
+  alternates: { canonical: "/" },
 };
 
 export default function Home() {

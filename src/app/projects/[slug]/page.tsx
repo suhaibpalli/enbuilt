@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   return {
     title: project.title,
     description: `${project.subtitle} — ${project.typology} in ${project.location}, ${project.year}. ${project.area}.`,
+    alternates: { canonical: `/projects/${slug}` },
     openGraph: {
       images: [project.heroImage],
     },
