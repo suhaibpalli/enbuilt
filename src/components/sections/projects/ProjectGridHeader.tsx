@@ -43,7 +43,7 @@ export function ProjectGridHeader({
           <motion.h2
             variants={{ hidden: { y: "100%" }, visible: { y: 0 } }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.8, ease: [0.215, 0.61, 0.355, 1] }}
-            className="font-display text-[14vw] uppercase leading-[0.85] tracking-tight text-text-primary md:text-[8vw] lg:text-[7vw]"
+            className="font-display text-[14vw] uppercase leading-[0.85] tracking-tight text-text-primary md:text-[8vw] lg:text-[min(7vw,8rem)]"
           >
             {sectionTitle}
           </motion.h2>
