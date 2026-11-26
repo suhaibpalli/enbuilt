@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 // Image metadata
@@ -10,32 +12,17 @@ export const contentType = "image/png";
 
 // Matches src/app/globals.css design tokens (dark theme).
 const BG_PRIMARY = "#11131A";
-const TEXT_PRIMARY = "#F0F2F5";
 const TEXT_SECONDARY = "#8A8FA8";
 const ACCENT = "#FF3B3B";
 const GRID_LINE = "rgba(240, 242, 245, 0.06)";
 
-async function loadBebasNeue(): Promise<ArrayBuffer | null> {
-  try {
-    const cssRes = await fetch(
-      "https://fonts.googleapis.com/css2?family=Bebas+Neue&text=ENBUILT"
-    );
-    const css = await cssRes.text();
-    const fontUrl = css.match(/src: url\(([^)]+)\)/)?.[1];
-    if (!fontUrl) return null;
-
-    const fontRes = await fetch(fontUrl);
-    if (!fontRes.ok) return null;
-    return await fontRes.arrayBuffer();
-  } catch {
-    // Network failure at build/request time must not fail the build —
-    // fall back to Satori's built-in sans-serif.
-    return null;
-  }
-}
+// public/logo.svg viewBox is 1249.59 × 158.07 — keep that ratio when sizing.
+const LOGO_WIDTH = 880;
+const LOGO_HEIGHT = Math.round((LOGO_WIDTH * 158.07) / 1249.59);
 
 export default async function Image() {
-  const bebasNeue = await loadBebasNeue();
+  const logoData = await readFile(join(process.cwd(), "public/logo.svg"), "base64");
+  const logoSrc = `data:image/svg+xml;base64,${logoData}`;
 
   return new ImageResponse(
     (
@@ -90,22 +77,10 @@ export default async function Image() {
             marginBottom: 24,
           }}
         >
-          Est. 2012 / Chennai
+          Jeddah / Saudi Arabia
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            fontSize: 180,
-            lineHeight: 0.9,
-            letterSpacing: 4,
-            color: TEXT_PRIMARY,
-            fontFamily: bebasNeue ? "Bebas Neue" : undefined,
-            textTransform: "uppercase",
-          }}
-        >
-          ENBUILT
-        </div>
+        <img src={logoSrc} alt="ENBUILT" width={LOGO_WIDTH} height={LOGO_HEIGHT} />
 
         <div
           style={{
@@ -133,9 +108,6 @@ export default async function Image() {
     ),
     {
       ...size,
-      fonts: bebasNeue
-        ? [{ name: "Bebas Neue", data: bebasNeue, style: "normal", weight: 400 }]
-        : undefined,
     }
   );
 }
