@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useForm, ValidationError } from "@formspree/react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,24 +8,15 @@ import { TextPlugin } from "gsap/TextPlugin";
 import { cn } from "@/lib/utils";
 import SplitText from "@/components/ui/SplitText";
 import { prefersReducedMotion } from "@/lib/motion";
+import {
+  ENQUIRY_TYPES,
+  contactSchema,
+  type ContactApiResponse,
+  type ContactFieldErrors,
+  type EnquiryType,
+} from "@/lib/contact-schema";
 
 gsap.registerPlugin(ScrollTrigger, TextPlugin);
-
-// ─── Replace with your Formspree form ID ─────────────────────────────────────
-// Get it free at https://formspree.io — takes 30 seconds
-const FORMSPREE_ID = "xpwzovdb"; // ← swap this
-
-// ─── Enquiry types ────────────────────────────────────────────────────────────
-const ENQUIRY_TYPES = [
-  "New Project",
-  "Consultation",
-  "Collaboration",
-  "Press / Media",
-  "Careers",
-  "Other",
-] as const;
-
-type EnquiryType = typeof ENQUIRY_TYPES[number];
 
 // ─── Animated input field ─────────────────────────────────────────────────────
 
@@ -149,7 +139,7 @@ function SuccessMessage() {
           Message Received
         </p>
         <h3 className="font-display text-5xl uppercase leading-tight text-text-primary md:text-7xl">
-          We'll Be<br />In Touch.
+          We&apos;ll Be<br />In Touch.
         </h3>
       </div>
       <p className="success-el max-w-md font-body text-lg font-light leading-relaxed text-text-secondary">
@@ -164,7 +154,9 @@ function SuccessMessage() {
 
 export default function ContactPage() {
   const [activeType, setActiveType] = useState<EnquiryType>("New Project");
-  const [formState, submit] = useForm(FORMSPREE_ID);
+  const [status, setStatus] = useState<"idle" | "submitting" | "succeeded">("idle");
+  const [fieldErrors, setFieldErrors] = useState<ContactFieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
 
   const pageRef    = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
@@ -279,10 +271,54 @@ export default function ContactPage() {
     { scope: pageRef }
   );
 
+  const resetButton = () => {
+    btnTl.current?.pause(0);
+    const btnText = submitBtnRef.current?.querySelector(".btn-text");
+    if (btnText) btnText.textContent = "Send Message";
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const values = Object.fromEntries(new FormData(e.currentTarget).entries());
+
+    // Validate in the browser first so people get instant feedback.
+    const parsed = contactSchema.safeParse(values);
+    if (!parsed.success) {
+      const errors: ContactFieldErrors = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] as keyof ContactFieldErrors;
+        if (key && !errors[key]) errors[key] = issue.message;
+      }
+      setFieldErrors(errors);
+      setFormError("Please fix the highlighted fields.");
+      return;
+    }
+
+    setFieldErrors({});
+    setFormError(null);
+    setStatus("submitting");
     btnTl.current?.play(0);
-    await submit(e);
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed.data),
+      });
+      const result = (await res.json()) as ContactApiResponse;
+      if (!res.ok || !result.success) {
+        setFieldErrors(result.fieldErrors ?? {});
+        setFormError(result.error ?? "Something went wrong. Please try again.");
+        setStatus("idle");
+        resetButton();
+        return;
+      }
+      setStatus("succeeded");
+    } catch {
+      setFormError("Network error. Please check your connection and try again.");
+      setStatus("idle");
+      resetButton();
+    }
   };
 
   return (
@@ -367,7 +403,7 @@ export default function ContactPage() {
 
         {/* ── Right: Form ────────────────────────────────────────────── */}
         <div ref={formRef} style={{ opacity: 0 }}>
-          {formState.succeeded ? (
+          {status === "succeeded" ? (
             <SuccessMessage />
           ) : (
             <form
@@ -402,8 +438,17 @@ export default function ContactPage() {
                     </button>
                   ))}
                 </div>
-                {/* Hidden field so Formspree receives the type */}
+                {/* Hidden field so the API receives the selected type */}
                 <input type="hidden" name="enquiryType" value={activeType} />
+                {/* Honeypot: off-screen and skipped by keyboard; only bots fill it */}
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                />
               </div>
 
               {/* Name + Email row */}
@@ -413,9 +458,7 @@ export default function ContactPage() {
                   name="name"
                   required
                   placeholder="Ar. John Smith"
-                  error={
-                    (formState.errors as any)?.find?.((e: any) => e.field === "name")?.message
-                  }
+                  error={fieldErrors.name}
                 />
                 <Field
                   label="Email Address"
@@ -423,9 +466,7 @@ export default function ContactPage() {
                   type="email"
                   required
                   placeholder="john@studio.com"
-                  error={
-                    (formState.errors as any)?.find?.((e: any) => e.field === "email")?.message
-                  }
+                  error={fieldErrors.email}
                 />
               </div>
 
@@ -435,11 +476,13 @@ export default function ContactPage() {
                   label="Organisation / Firm"
                   name="organisation"
                   placeholder="Optional"
+                  error={fieldErrors.organisation}
                 />
                 <Field
                   label="Project Location"
                   name="projectLocation"
                   placeholder="City, Country"
+                  error={fieldErrors.projectLocation}
                 />
               </div>
 
@@ -448,6 +491,7 @@ export default function ContactPage() {
                 label="Approximate Budget (SAR)"
                 name="budget"
                 placeholder="e.g. 500,000 – 1,000,000"
+                error={fieldErrors.budget}
               />
 
               {/* Message */}
@@ -457,9 +501,7 @@ export default function ContactPage() {
                 type="textarea"
                 required
                 placeholder="Describe your vision, site, programme, and any constraints you'd like us to know about..."
-                error={
-                  (formState.errors as any)?.find?.((e: any) => e.field === "message")?.message
-                }
+                error={fieldErrors.message}
               />
 
               {/* Submit */}
@@ -467,7 +509,7 @@ export default function ContactPage() {
                 <button
                   ref={submitBtnRef}
                   type="submit"
-                  disabled={formState.submitting}
+                  disabled={status === "submitting"}
                   className="group relative overflow-hidden bg-accent px-12 py-5 font-condensed text-[11px] font-bold uppercase tracking-[0.3em] text-white transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <span className="btn-text relative z-10">
@@ -482,9 +524,9 @@ export default function ContactPage() {
               </div>
 
               {/* Global form error */}
-              {formState.errors && (formState.errors as any).length > 0 && (
-                <p className="font-condensed text-[11px] uppercase tracking-widest text-accent">
-                  Please fix the errors above and try again.
+              {formError && (
+                <p role="alert" className="font-condensed text-[11px] uppercase tracking-widest text-accent">
+                  {formError}
                 </p>
               )}
             </form>
