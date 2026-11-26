@@ -125,10 +125,11 @@ export default function HeroSection({
 
       // Set initial hidden state
       if (charArray.length) gsap.set(charArray, { yPercent: 110, opacity: 0 });
-      gsap.set([descriptorEl, ctaEl].filter(Boolean) as Element[], {
-        opacity: 0,
-        y: 20,
-      });
+      // The descriptor is the mobile LCP element: keep it painted (no
+      // opacity 0) so LCP isn't held back by JS — it only slides up. The
+      // opener panels cover it on first load anyway.
+      if (descriptorEl) gsap.set(descriptorEl, { y: 20 });
+      if (ctaEl) gsap.set(ctaEl, { opacity: 0, y: 20 });
 
       // Entry timeline — delayed so it starts after the opener hands off
       const entryTl = gsap.timeline({ delay: 0.4 });
@@ -150,7 +151,7 @@ export default function HeroSection({
       if (descriptorEl) {
         entryTl.to(
           descriptorEl,
-          { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" },
+          { y: 0, duration: 0.75, ease: "power3.out" },
           "-=0.35"
         );
       }
